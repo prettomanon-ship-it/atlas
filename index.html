@@ -22,21 +22,26 @@ html,body{height:100%;overflow:hidden}
 .frame:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
 .frame:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
 .frame.found{opacity:0}
+.free{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));z-index:26;pointer-events:auto}
+.free.on{display:block}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-size:10px;text-transform:uppercase;color:var(--dim)}
 .topbar a{color:var(--fg)}
 </style>
+<script type="module" src="./assets/model-viewer.min.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/three.module.min.js","three/addons/":"./assets/addons/"}}</script>
 </head><body>
 <div class="gate" id="gate">
   <div class="no">Atlas des organismes — Wolf 404</div>
   <h1 class="glitch">Faire émerger</h1>
-  <p>Active la caméra, puis vise un dessin de la partie V de l'atlas. Le spécimen émerge de sa gravure. Feuillette : chaque dessin réveille sa propre créature.</p>
+  <p>Active la caméra, puis vise la pastille d'un spécimen, en haut de chaque page de la partie V. Approche le téléphone jusqu'à ce qu'elle soit bien nette : le spécimen émerge.</p>
   <button class="ar" id="go" type="button">Activer la caméra ↗</button>
 </div>
 <div id="ar"></div>
 <div class="topbar"><span><a>Atlas</a> — Wolf 404</span><span>Scanner</span></div>
 <div class="frame" id="frame"></div>
-<div class="hud"><div class="state" id="state">Vise un dessin de l'atlas</div><div class="name" id="name"></div></div>
+<button class="ar free" id="free" type="button">Libérer le spécimen ↗</button>
+<model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed" autoplay environment-image="neutral" shadow-intensity="1" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0"></model-viewer>
+<div class="hud"><div class="state" id="state">Vise une pastille de spécimen</div><div class="name" id="name"></div></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -58,7 +63,7 @@ function loadModel(slug){
     const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     m.position.set(-c.x, -box.min.y, -c.z);           // posé sur sa base
     const wrap = new THREE.Group(); wrap.add(m);
-    const s = 0.7 / Math.max(size.x, size.y, size.z); // ~70 % de la largeur du dessin
+    const s = 1.4 / Math.max(size.x, size.y, size.z); // ~1,4 × la largeur de la pastille
     wrap.scale.setScalar(s);
     res(wrap);
   }, undefined, rej));
@@ -70,7 +75,7 @@ $('go').onclick = async () => {
   const mind = new MindARThree({
     container: $('ar'), imageTargetSrc: 'assets/targets.mind', maxTrack: 1,
     uiLoading: 'no', uiScanning: 'no', uiError: 'no',
-    filterMinCF: 0.0001, filterBeta: 0.001, warmupTolerance: 3, missTolerance: 8
+    filterMinCF: 0.00005, filterBeta: 0.0005, warmupTolerance: 2, missTolerance: 15
   });
   const { renderer, scene, camera } = mind;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -80,7 +85,8 @@ $('go').onclick = async () => {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 0.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(0.5, 1, 1); scene.add(sun);
 
-  const live = [];
+  const live = []; let current = null;
+  $('free').onclick = () => { const mv=$('mv'); if (mv.canActivateAR) mv.activateAR(); else $('state').textContent = 'Libération impossible sur cet appareil'; };
   S.forEach(([slug, name], i) => {
     const a = mind.addAnchor(i);
     const holder = new THREE.Group();
@@ -93,6 +99,7 @@ $('go').onclick = async () => {
       $('frame').classList.add('found');
       $('state').textContent = 'Spécimen détecté';
       $('name').textContent = name; $('name').classList.remove('glitch'); void $('name').offsetWidth; $('name').classList.add('glitch');
+      current = slug; $('mv').setAttribute('src', `models/${slug}.glb`); $('free').classList.add('on');
       if (!st.model) {
         try { st.model = await loadModel(slug); holder.add(st.model); }
         catch(e){ $('state').textContent = 'Spécimen en cours de numérisation'; }
@@ -101,7 +108,8 @@ $('go').onclick = async () => {
     a.onTargetLost = () => {
       st.on = false;
       $('frame').classList.remove('found');
-      $('state').textContent = "Vise un dessin de l'atlas"; $('name').textContent = '';
+      $('state').textContent = "Vise une pastille de spécimen"; $('name').textContent = '';
+      setTimeout(()=>{ if(!live.some(x=>x.on)) $('free').classList.remove('on'); }, 2500);
     };
   });
 
