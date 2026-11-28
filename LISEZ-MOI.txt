@@ -1,0 +1,4 @@
+ATLAS WOLF 404 — site : https://prettomanon-ship-it.github.io/atlas/
+Créatures 3D : dossier models (acb, dynamixx, wolf404, fungi01, fungi02, fungi03, blattodea01 .glb)
+Pour remplacer une créature : github.com/prettomanon-ship-it/atlas/upload/main/models
+QR codes : dossier qr
