@@ -1,2 +1,3 @@
-ATLAS WOLF 404 — scanner seul : https://prettomanon-ship-it.github.io/atlas/
-QR à imprimer en partie V : qr/00_ATLAS_scanner.svg
+ATLAS WOLF 404 — https://prettomanon-ship-it.github.io/atlas/
+Scanner : /scanner/
+QR partie V : qr/00_ATLAS_scanner.svg

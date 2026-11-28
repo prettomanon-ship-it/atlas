@@ -1,139 +1,18 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Atlas — Wolf 404</title>
-<meta name="theme-color" content="#050506">
-<link rel="stylesheet" href="assets/style.css">
-<style>
-html,body{height:100%;overflow:hidden}
-#ar{position:fixed;inset:0;background:#000}
-#ar video{object-fit:cover}
-.gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;padding:28px;background:var(--bg)}
-.gate h1{font-size:clamp(40px,12vw,72px)}
-.gate p{font-family:var(--serif);font-size:17px;line-height:1.45;color:#b9b5ad;letter-spacing:0;max-width:440px;margin:16px 0 30px}
-.gate .ar{display:inline-block;position:static;transform:none;align-self:flex-start}
-.gate .back{margin-top:26px;font-size:10px;color:var(--dim);text-transform:uppercase}
-.hud{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:18px 18px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;background:linear-gradient(transparent,rgba(5,5,6,.85))}
-.hud .state{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--fg)}
-.hud .name{font-family:var(--serif);font-size:26px;letter-spacing:0;margin-top:6px;min-height:30px}
-.hud .name.glitch{animation:gl 1.2s steps(1) 1}
-.frame{position:fixed;inset:18% 12%;z-index:15;pointer-events:none;border:1px solid rgba(233,230,223,.25);transition:opacity .4s}
-.frame:before,.frame:after{content:"";position:absolute;width:22px;height:22px;border:1px solid var(--acc)}
-.frame:before{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.frame:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.frame.found{opacity:0}
-.free{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));z-index:26;pointer-events:auto}
-.free.on{display:block}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-size:10px;text-transform:uppercase;color:var(--dim)}
-.topbar a{color:var(--fg)}
-</style>
-<script type="module" src="./assets/model-viewer.min.js"></script>
-<script type="importmap">{"imports":{"three":"./assets/three.module.min.js","three/addons/":"./assets/addons/"}}</script>
-</head><body>
-<div class="gate" id="gate">
-  <div class="no">Atlas des organismes — Wolf 404</div>
-  <h1 class="glitch">Faire émerger</h1>
-  <p>Active la caméra, puis vise la pastille d'un spécimen, en haut de chaque page de la partie V. Approche le téléphone jusqu'à ce qu'elle soit bien nette : le spécimen émerge.</p>
-  <button class="ar" id="go" type="button">Activer la caméra ↗</button>
-</div>
-<div id="ar"></div>
-<div class="topbar"><span><a>Atlas</a> — Wolf 404</span><span>Scanner</span></div>
-<div class="frame" id="frame"></div>
-<button class="ar free" id="free" type="button">Libérer le spécimen ↗</button>
-<model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed" autoplay environment-image="neutral" shadow-intensity="1" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0"></model-viewer>
-<div class="hud"><div class="state" id="state">Vise une pastille de spécimen</div><div class="name" id="name"></div></div>
-
-<script type="module">
-import * as THREE from 'three';
-import { MindARThree } from './assets/mindar/mindar-image-three.prod.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-const S = [
-  ["acb","Anomalia Cybernetic Bacteria"],["dynamixx","Wolf DynamiXX"],["wolf404","Wolf 404"],
-  ["fungi01","Fungi — 01"],["fungi02","Fungi — 02"],["fungi03","Fungi — 03"],["blattodea01","Blattodea — 01"]
-];
-const $ = id => document.getElementById(id);
-const loader = new GLTFLoader();
-const cache = {};
-
-function loadModel(slug){
-  if(!cache[slug]) cache[slug] = new Promise((res,rej)=>loader.load(`models/${slug}.glb`, g=>{
-    const m = g.scene;
-    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-    m.position.set(-c.x, -box.min.y, -c.z);           // posé sur sa base
-    const wrap = new THREE.Group(); wrap.add(m);
-    const s = 1.4 / Math.max(size.x, size.y, size.z); // ~1,4 × la largeur de la pastille
-    wrap.scale.setScalar(s);
-    res(wrap);
-  }, undefined, rej));
-  return cache[slug];
-}
-
-$('go').onclick = async () => {
-  $('go').textContent = 'Ouverture…';
-  const mind = new MindARThree({
-    container: $('ar'), imageTargetSrc: 'assets/targets.mind', maxTrack: 1,
-    uiLoading: 'no', uiScanning: 'no', uiError: 'no',
-    filterMinCF: 0.00005, filterBeta: 0.0005, warmupTolerance: 2, missTolerance: 15
-  });
-  const { renderer, scene, camera } = mind;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 0.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(0.5, 1, 1); scene.add(sun);
-
-  const live = []; let current = null;
-  $('free').onclick = () => { const mv=$('mv'); if (mv.canActivateAR) mv.activateAR(); else $('state').textContent = 'Libération impossible sur cet appareil'; };
-  S.forEach(([slug, name], i) => {
-    const a = mind.addAnchor(i);
-    const holder = new THREE.Group();
-    holder.rotation.x = Math.PI / 2;   // la créature se dresse hors de la page
-    a.group.add(holder);
-    const st = { holder, t: 0, model: null, on: false };
-    live.push(st);
-    a.onTargetFound = async () => {
-      st.on = true; st.t = 0;
-      $('frame').classList.add('found');
-      $('state').textContent = 'Spécimen détecté';
-      $('name').textContent = name; $('name').classList.remove('glitch'); void $('name').offsetWidth; $('name').classList.add('glitch');
-      current = slug; $('mv').setAttribute('src', `models/${slug}.glb`); $('free').classList.add('on');
-      if (!st.model) {
-        try { st.model = await loadModel(slug); holder.add(st.model); }
-        catch(e){ $('state').textContent = 'Spécimen en cours de numérisation'; }
-      }
-    };
-    a.onTargetLost = () => {
-      st.on = false;
-      $('frame').classList.remove('found');
-      $('state').textContent = "Vise une pastille de spécimen"; $('name').textContent = '';
-      setTimeout(()=>{ if(!live.some(x=>x.on)) $('free').classList.remove('on'); }, 2500);
-    };
-  });
-
-  try { await mind.start(); } catch(e) {
-    $('go').textContent = 'Caméra refusée — autorise-la puis réessaie'; return;
-  }
-  $('gate').style.display = 'none';
-  // précharge les spécimens en silence
-  S.forEach(([slug]) => loadModel(slug).catch(()=>{}));
-
-  const clock = new THREE.Clock();
-  renderer.setAnimationLoop(() => {
-    const dt = clock.getDelta();
-    for (const st of live) {
-      if (!st.model) continue;
-      st.t += dt;
-      const k = Math.min(st.t / 0.9, 1), e = 1 - Math.pow(1 - k, 3);           // émergence
-      const flick = k < 1 ? (Math.random() < 0.25 ? 0.6 : 1) : 1;               // léger glitch à l'apparition
-      st.holder.scale.setScalar(e * flick + 0.0001);
-      st.holder.position.z = 0.02 * Math.sin(st.t * 1.4);                       // respiration
-      st.holder.rotation.y += dt * 0.25;                                         // rotation lente
-    }
-    renderer.render(scene, camera);
-  });
-};
-</script>
-</body></html>
+<title>Atlas — Wolf 404</title><meta name="theme-color" content="#050506">
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<div class="top"><span><b>Atlas</b> — Wolf 404</span><span>07 spécimens</span></div>
+<section class="intro"><div class="no">Atlas des organismes</div><h1 class="glitch">Wolf 404</h1>
+<p>Chaque espèce est découverte, jamais inventée.</p>
+<a class="scan" href="scanner/">Activer le scanner ↗</a>
+<p class="small">Les spécimens ne se révèlent qu'à travers l'atlas imprimé. Active le scanner, puis vise la pastille en haut de chaque fiche de la partie V.</p></section>
+<div class="grid"><a class="card" href="acb/"><div class="th" style="background-image:url(img/acb.png)"></div><div class="s">01 — ACB — Organisme des interstices</div><div class="n">Anomalia Cybernetic Bacteria</div></a>
+<a class="card" href="dynamixx/"><div class="th" style="background-image:url(img/dynamixx.png)"></div><div class="s">02 — Génération 01 — Lignée Wolf 404</div><div class="n">Wolf DynamiXX</div></a>
+<a class="card" href="wolf404/"><div class="th" style="background-image:url(img/wolf404.png)"></div><div class="s">03 — Lignée évolutive — Organisme quadrupède</div><div class="n">Wolf 404</div></a>
+<a class="card" href="fungi01/"><div class="th" style="background-image:url(img/fungi01.png)"></div><div class="s">04 — Champignons lignicoles composites</div><div class="n">Fungi — 01</div></a>
+<a class="card" href="fungi02/"><div class="th" style="background-image:url(img/fungi02.png)"></div><div class="s">05 — Champignons lignicoles irisés</div><div class="n">Fungi — 02</div></a>
+<a class="card" href="fungi03/"><div class="th" style="background-image:url(img/fungi03.png)"></div><div class="s">06 — Champignons des bois altérés</div><div class="n">Fungi — 03</div></a>
+<a class="card" href="blattodea01/"><div class="th" style="background-image:url(img/blattodea01.png)"></div><div class="s">07 — Blattes irisées</div><div class="n">Blattodea — 01</div></a></div>
+<footer>Manon Pretto — Studio Ghost / Organica 404</footer></body></html>
