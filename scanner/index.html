@@ -24,7 +24,6 @@ html,body{height:100%;overflow:hidden}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-size:10px;text-transform:uppercase;color:var(--dim)}
 .topbar a{color:var(--fg)}
 </style>
-<script type="module" src="../assets/model-viewer.min.js"></script>
 <script type="importmap">{"imports":{"three":"../assets/three.module.min.js","three/addons/":"../assets/addons/"}}</script>
 </head><body>
 
@@ -37,24 +36,12 @@ html,body{height:100%;overflow:hidden}
   <a class="back" href="../">← Retour à l'atlas</a>
 </div>
 
-<!-- 2. spécimen reconnu -->
-<div class="layer" id="found" hidden>
-  <div class="draw" id="fdraw"></div>
-  <div class="no" id="fno">Spécimen détecté</div>
-  <h1 class="glitch" id="fname"></h1>
-  <p>Pose ton téléphone face à l'atlas ou à la table : le spécimen va émerger dans ton espace. Tu pourras tourner autour.</p>
-  <button class="ar" id="free" type="button">Faire émerger ↗</button>
-  <button class="back" id="again" type="button">← Scanner une autre pastille</button>
-</div>
-
 <div id="ar"></div>
 <div class="topbar"><a href="../">← Atlas</a><span>Scanner</span></div>
 <div class="frame"></div>
 <div class="hud"><div class="state" id="state">Vise une pastille de spécimen</div></div>
 
-<model-viewer id="mv" ar ar-modes="scene-viewer quick-look" ar-placement="floor" ar-scale="fixed"
-  autoplay environment-image="neutral" shadow-intensity="1"
-  style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0"></model-viewer>
+
 
 <script type="module">
 import { MindARThree } from '../assets/mindar/mindar-image-three.prod.js';
@@ -67,7 +54,7 @@ const $ = id => document.getElementById(id);
 let mind = null, running = false;
 
 async function startScan(){
-  $('found').hidden = true; $('state').textContent = 'Vise une pastille de spécimen';
+  $('state').textContent = 'Vise une pastille de spécimen';
   if (!mind) {
     mind = new MindARThree({ container: $('ar'), imageTargetSrc: '../assets/targets.mind', maxTrack: 1,
       uiLoading: 'no', uiScanning: 'no', uiError: 'no', warmupTolerance: 2, missTolerance: 5 });
@@ -86,26 +73,17 @@ function stopScan(){
 }
 function onFound(slug, name, no){
   if (!running) return;
-  stopScan();                                   // la caméra est libérée pour l'AR du téléphone
+  stopScan();
   if (navigator.vibrate) navigator.vibrate(40);
-  $('mv').setAttribute('src', `../models/${slug}.glb`);   // préchargement
-  $('fdraw').style.backgroundImage = `url(../img/${slug}.png)`;
-  $('fno').textContent = `Spécimen ${no} détecté`;
-  $('fname').textContent = name;
-  $('found').hidden = false;
+  try { const u = JSON.parse(localStorage.getItem('atlas404') || '[]'); if (!u.includes(slug)) u.push(slug); localStorage.setItem('atlas404', JSON.stringify(u)); } catch(e) {}
+  $('state').textContent = `Spécimen ${no} — ${name}`;
+  setTimeout(() => { location.href = `../${slug}/`; }, 500);   // on arrive sur sa fiche, révélée
 }
-
 $('go').onclick = async () => {
   $('go').textContent = 'Ouverture…';
   try { await startScan(); $('gate').hidden = true; }
   catch(e) { $('go').textContent = 'Caméra refusée — autorise-la puis réessaie'; }
 };
-$('again').onclick = () => { location.href = '?scan=1'; };   // redémarrage propre du scanner
 if (new URLSearchParams(location.search).get('scan')) $('go').click();
-$('free').onclick = () => {
-  const mv = $('mv');
-  if (mv.canActivateAR) mv.activateAR();
-  else $('free').textContent = 'AR indisponible sur ce téléphone';
-};
 </script>
 </body></html>

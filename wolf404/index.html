@@ -4,12 +4,30 @@
 <title>Wolf 404 — Atlas Wolf 404</title>
 <meta name="theme-color" content="#050506">
 <link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/model-viewer.min.js"></script>
+<style>
+.stage model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;display:none}
+.stage.open model-viewer{display:block}
+.stage.open .drawing{display:none}
+.space{display:none;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;border:1px solid var(--fg);background:rgba(5,5,6,.6);color:var(--fg);font:inherit;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:14px 22px;white-space:nowrap}
+.stage.open .space{display:block}
+.locked{display:block} .stage.open ~ .locked{display:none}
+.unlocked{display:none;text-align:center;padding:12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid #222}
+.stage.open ~ .unlocked{display:block}
+</style>
 </head><body>
 <div class="top"><a href="../"><b>Atlas</b> — Wolf 404</a><span>Spécimen 03/07</span></div>
-<div class="stage">
+<div class="stage" id="stage">
   <div class="drawing" style="background-image:url(../img/wolf404.png)"></div>
+  <model-viewer id="mv" alt="Wolf 404" camera-controls touch-action="pan-y"
+    auto-rotate auto-rotate-delay="0" rotation-per-second="14deg" interaction-prompt="none"
+    autoplay shadow-intensity="1" shadow-softness="1" exposure="1.1" environment-image="neutral"
+    ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed">
+    <button slot="ar-button" class="space" type="button">Dans ton espace ↗</button>
+  </model-viewer>
 </div>
-<a class="scan2" href="../scanner/">Faire émerger ce spécimen : scanne sa pastille dans l'atlas ↗</a>
+<div class="unlocked">Spécimen révélé — fais-le tourner avec ton doigt<br><a href="../scanner/?scan=1" style="color:var(--fg);display:inline-block;margin-top:10px">Scanner une autre pastille ↗</a></div>
+<a class="scan2 locked" href="../scanner/">Faire émerger ce spécimen : scanne sa pastille dans l'atlas ↗</a>
 <main class="sheet">
   <div class="no">Fiche espèce — 03</div>
   <h1 class="glitch">Wolf 404</h1>
@@ -22,4 +40,13 @@
   <nav class="pn"><a href="../dynamixx/">← Wolf DynamiXX</a><a href="../fungi01/">Fungi — 01 →</a></nav>
 </main>
 <footer>Manon Pretto — Studio Ghost / Organica 404</footer>
+<script>
+// le spécimen n'est révélé que s'il a été scanné dans l'atlas (mémorisé sur ce téléphone)
+let u = [];
+try { u = JSON.parse(localStorage.getItem('atlas404') || '[]'); } catch(e) {}
+if (u.includes('wolf404')) {
+  document.getElementById('mv').setAttribute('src', '../models/wolf404.glb');
+  document.getElementById('stage').classList.add('open');
+}
+</script>
 </body></html>
