@@ -43,10 +43,15 @@
 </main>
 <footer>Manon Pretto — Studio Ghost / Organica 404</footer>
 <script>
-// le spécimen n'est révélé que s'il a été scanné dans l'atlas (mémorisé sur ce téléphone)
-let u = [];
-try { u = JSON.parse(localStorage.getItem('atlas404') || '[]'); } catch(e) {}
-if (u.includes('wolf404')) {
+// clé à usage unique : le spécimen n'est révélé que si on arrive tout juste du scanner
+let ok = false;
+try {
+  localStorage.removeItem('atlas404');                       // efface les anciennes clés « à vie »
+  const k = JSON.parse(sessionStorage.getItem('atlas404key') || 'null');
+  sessionStorage.removeItem('atlas404key');                   // consommée : un rechargement referme
+  ok = k && k.slug === 'wolf404' && (Date.now() - k.t) < 60000;
+} catch(e) {}
+if (ok) {
   document.getElementById('mv').setAttribute('src', '../models/wolf404.glb');
   document.getElementById('stage').classList.add('open');
 }

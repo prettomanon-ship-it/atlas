@@ -75,9 +75,9 @@ function onFound(slug, name, no){
   if (!running) return;
   stopScan();
   if (navigator.vibrate) navigator.vibrate(40);
-  try { const u = JSON.parse(localStorage.getItem('atlas404') || '[]'); if (!u.includes(slug)) u.push(slug); localStorage.setItem('atlas404', JSON.stringify(u)); } catch(e) {}
+  try { sessionStorage.setItem('atlas404key', JSON.stringify({ slug, t: Date.now() })); } catch(e) {}
   $('state').textContent = `Spécimen ${no} — ${name}`;
-  setTimeout(() => { location.href = `../${slug}/`; }, 500);   // on arrive sur sa fiche, révélée
+  setTimeout(() => { location.replace(`../${slug}/`); }, 500);   // on arrive sur sa fiche, révélée
 }
 $('go').onclick = async () => {
   $('go').textContent = 'Ouverture…';
