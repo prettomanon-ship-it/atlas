@@ -12,11 +12,13 @@
 .space{display:none;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;border:1px solid var(--fg);background:rgba(5,5,6,.6);color:var(--fg);font:inherit;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:14px 22px;white-space:nowrap}
 .stage.open .space{display:block}
 .locked{display:block} .stage.open ~ .locked{display:none}
+.cam{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;border:1px solid var(--acc);color:var(--acc);background:rgba(5,5,6,.85);padding:14px 18px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;backdrop-filter:blur(6px)}
 .unlocked{display:none;text-align:center;padding:12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid #222}
 .stage.open ~ .unlocked{display:block}
 </style>
 </head><body>
 <div class="top"><a href="../"><b>Atlas</b> — Wolf 404</a><span>Spécimen 05/07</span></div>
+<a class="cam" href="../scanner/?scan=1">◉ Scanner</a>
 <div class="stage" id="stage">
   <div class="drawing" style="background-image:url(../img/fungi02.png)"></div>
   <model-viewer id="mv" alt="Fungi — 02" camera-controls touch-action="pan-y"
@@ -26,7 +28,7 @@
     <button slot="ar-button" class="space" type="button">Dans ton espace ↗</button>
   </model-viewer>
 </div>
-<div class="unlocked">Spécimen révélé — fais-le tourner avec ton doigt<br><a href="../scanner/?scan=1" style="color:var(--fg);display:inline-block;margin-top:10px">Scanner une autre pastille ↗</a></div>
+<div class="unlocked">Spécimen révélé — fais-le tourner avec ton doigt</div>
 <a class="scan2 locked" href="../scanner/">Faire émerger ce spécimen : scanne sa pastille dans l'atlas ↗</a>
 <main class="sheet">
   <div class="no">Fiche espèce — 05</div>
