@@ -1,4 +1,2 @@
-ATLAS WOLF 404 — site : https://prettomanon-ship-it.github.io/atlas/
-Scanner : https://prettomanon-ship-it.github.io/atlas/scanner/
+ATLAS WOLF 404 — scanner seul : https://prettomanon-ship-it.github.io/atlas/
 QR à imprimer en partie V : qr/00_ATLAS_scanner.svg
-Créatures 3D : dossier models
